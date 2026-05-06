@@ -39,7 +39,8 @@ def add():
             'id': new_id,
             'author': author,
             'title': title,
-            'content': content
+            'content': content,
+            'likes': 0
         }
         
         blog_posts.append(new_post)
@@ -85,6 +86,19 @@ def update(post_id):
     # Else, it's a GET request
     # So display the update.html page
     return render_template('update.html', post=post)
+
+
+@app.route('/like/<int:post_id>')
+def like(post_id):
+    blog_posts = fetch_posts()
+    post = next((item for item in blog_posts if item["id"] == post_id), None)
+
+    if post:
+        # Increment the 'likes' value, handle if 'likes' key doesn't exist for old posts
+        post['likes'] = post.get('likes', 0) + 1
+        save_posts(blog_posts)
+
+    return redirect(url_for('index'))
 
 
 if __name__ == '__main__':
